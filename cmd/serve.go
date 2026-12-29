@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -13,6 +14,7 @@ import (
 
 var inputMatch = regexp.MustCompile("^[1234]$")
 
+//revive:disable-next-line:cognitive-complexity
 func newServeHandler(key string) func(http.ResponseWriter, *http.Request) {
 	return func(w http.ResponseWriter, req *http.Request) {
 		authHeader := req.Header.Get("Authorization")
@@ -35,11 +37,16 @@ func newServeHandler(key string) func(http.ResponseWriter, *http.Request) {
 		for _, x := range args {
 			err := d.SendString(x)
 			if err != nil {
-				http.Error(w, "failed to send keypress", http.StatusInternalServerError)
+				http.Error(
+					w,
+					"failed to send keypress",
+					http.StatusInternalServerError,
+				)
 				fmt.Printf("failed to send keypress: %s\n", err)
 				return
 			}
 		}
+		//revive:disable-next-line:unhandled-error
 		w.Write([]byte("done"))
 		return
 	}
@@ -48,13 +55,14 @@ func newServeHandler(key string) func(http.ResponseWriter, *http.Request) {
 func serveRunner(_ *cobra.Command, _ []string) error {
 	key := os.Getenv("KVMTOGGLE_KEY")
 	if key == "" {
-		return fmt.Errorf("no KVMTOGGLE_KEY provided")
+		return errors.New("no KVMTOGGLE_KEY provided")
 	}
 
 	h := newServeHandler(key)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/toggle", h)
+	//revive:disable-next-line:unhandled-error
 	http.ListenAndServe(":8080", mux)
 	return nil
 }

@@ -1,3 +1,4 @@
+// kvmtoggle runs a webserver to toggle KVMs using magic keycombos
 package main
 
 import (
