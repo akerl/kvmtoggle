@@ -3,7 +3,7 @@ module github.com/akerl/kvmtoggle
 go 1.26.5
 
 require (
-	github.com/akerl/otgkey v0.0.2
+	github.com/akerl/otgkey v0.0.3
 	github.com/spf13/cobra v1.10.2
 )
 
